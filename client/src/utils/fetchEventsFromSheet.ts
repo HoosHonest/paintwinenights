@@ -50,7 +50,7 @@ export async function fetchEventsFromSheet(): Promise<{ events: EventItem[]; las
           whatsapp: event.whatsapp || '573001234567',
         } as EventItem;
       })
-      .filter((event) => event.status === 'live');
+      .filter((event) => event.status === 'live' && event.spotsLeft > 0);
 
     return {
       events,

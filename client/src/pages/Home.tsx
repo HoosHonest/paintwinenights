@@ -61,21 +61,6 @@ export default function Home() {
           rating: 4.8,
           reviewsCount: 95,
           whatsapp: '573001234567'
-        },
-        {
-          id: 'evt_03',
-          status: 'live',
-          title: 'Abstract Art & Cocktails',
-          dateISO: '2025-10-22T20:00:00-05:00',
-          durationMins: 120,
-          location: 'Calle del Arsenal, Getsemaní',
-          priceUSD: 35,
-          capacity: 10,
-          spotsLeft: 0,
-          images: [finishedPainting, paintEvent, paintingDetails],
-          rating: 4.9,
-          reviewsCount: 156,
-          whatsapp: '573001234567'
         }
       ];
       setEvents(mockEvents);

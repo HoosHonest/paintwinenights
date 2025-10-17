@@ -4,14 +4,14 @@ A mobile-first event landing page for Artegena Paint & Wine nights in Cartagena,
 
 ## Features
 
-- 🎨 **Mobile-First Design** - Optimized for mobile with progressive enhancement for desktop
-- 📊 **Live Google Sheets CMS** - Manage events without redeploying
-- 🎠 **Horizontal Event Carousel** - Touch-swipe enabled with snap scrolling
-- 🖼️ **Swipeable Image Galleries** - Each event card has its own image slider
-- 💳 **Stripe-Ready Booking** - Modal with form validation (payment integration TODO)
-- 📱 **WhatsApp Integration** - Quick contact links with pre-filled messages
-- ♿ **WCAG AA Compliant** - Semantic HTML, keyboard navigation, proper contrast
-- 🔍 **SEO Optimized** - Meta tags, Open Graph, and Schema.org structured data
+- **Mobile-First Design** - Optimized for mobile with progressive enhancement for desktop
+- **Live Google Sheets CMS** - Manage events without redeploying
+- **Horizontal Event Carousel** - Touch-swipe enabled with snap scrolling
+- **Swipeable Image Galleries** - Each event card has its own image slider
+- **Stripe-Ready Booking** - Modal with form validation (payment integration TODO)
+- **WhatsApp Integration** - Quick contact links with pre-filled messages
+- **WCAG AA Compliant** - Semantic HTML, keyboard navigation, proper contrast
+- **SEO Optimized** - Meta tags, Open Graph, and Schema.org structured data
 
 ## Setup Instructions
 
@@ -86,9 +86,9 @@ The app will be available at `http://localhost:5000`
 | whatsapp | string | WhatsApp number | 573001234567 |
 
 **Important Notes:**
-- Only events with `status === "live"` are displayed
-- Events with `spotsLeft <= 0` show "SOLD OUT" badge
-- Events with `spotsLeft <= 3` show "Only X left!" warning
+- Only events with `status === "live"` AND `spotsLeft > 0` are displayed
+- Events with `spotsLeft <= 0` are automatically filtered out and hidden
+- Events with `spotsLeft <= 3` show "Only X left!" warning badge
 
 ## Future Stripe Integration (TODO)
 

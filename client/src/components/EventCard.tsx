@@ -12,20 +12,12 @@ interface EventCardProps {
 }
 
 export default function EventCard({ event, onReserve }: EventCardProps) {
-  const isSoldOut = event.spotsLeft <= 0;
-  const isLowSpots = event.spotsLeft > 0 && event.spotsLeft <= 3;
+  const isLowSpots = event.spotsLeft <= 3;
 
   return (
     <Card className="w-[340px] flex-shrink-0 snap-center overflow-hidden" data-testid={`card-event-${event.id}`}>
       <div className="relative">
         <ImageGallery images={event.images} alt={event.title} />
-        {isSoldOut && (
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
-            <Badge variant="destructive" className="text-lg font-bold px-6 py-2" data-testid="badge-sold-out">
-              SOLD OUT
-            </Badge>
-          </div>
-        )}
       </div>
 
       <div className="p-5">
@@ -76,7 +68,6 @@ export default function EventCard({ event, onReserve }: EventCardProps) {
           <Button 
             className="flex-1 rounded-lg font-semibold"
             onClick={onReserve}
-            disabled={isSoldOut}
             data-testid={`button-reserve-${event.id}`}
           >
             Reserve Now

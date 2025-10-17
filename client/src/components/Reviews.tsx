@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star, MapPin } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import type { ReviewData } from "@shared/types";
 
@@ -9,7 +9,7 @@ const reviews: ReviewData[] = [
     text: "Amazing experience! The instructor was so patient and the wine was delicious. Perfect evening activity in Cartagena.",
     name: "Sarah M.",
     country: "United States",
-    flag: "🇺🇸"
+    flag: "US"
   },
   {
     id: "2",
@@ -17,7 +17,7 @@ const reviews: ReviewData[] = [
     text: "Best tourist activity we did in Colombia! Great atmosphere, friendly people, and I actually created something beautiful.",
     name: "James L.",
     country: "United Kingdom",
-    flag: "🇬🇧"
+    flag: "UK"
   },
   {
     id: "3",
@@ -25,7 +25,7 @@ const reviews: ReviewData[] = [
     text: "Highly recommend for couples! Romantic, fun, and such a unique way to experience Getsemaní's art culture.",
     name: "Marie D.",
     country: "France",
-    flag: "🇫🇷"
+    flag: "FR"
   }
 ];
 
@@ -55,7 +55,7 @@ export default function Reviews() {
               </p>
               
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="text-lg" data-testid={`text-flag-${review.id}`}>{review.flag}</span>
+                <MapPin className="h-3.5 w-3.5" />
                 <span data-testid={`text-reviewer-${review.id}`}>{review.name}</span>
                 <span>•</span>
                 <span data-testid={`text-country-${review.id}`}>{review.country}</span>

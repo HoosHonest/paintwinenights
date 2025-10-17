@@ -13,6 +13,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -67,7 +68,7 @@ export default function ReserveModal({ event, isOpen, onClose }: ReserveModalPro
           <DialogTitle className="text-lg font-semibold" data-testid="text-modal-title">
             {event.title}
           </DialogTitle>
-          <div className="flex flex-col gap-1 text-sm text-muted-foreground pt-2">
+          <DialogDescription className="flex flex-col gap-1 text-sm text-muted-foreground pt-2">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
               <span data-testid="text-modal-date">{formatDate(event.dateISO)}</span>
@@ -76,7 +77,7 @@ export default function ReserveModal({ event, isOpen, onClose }: ReserveModalPro
               <MapPin className="h-4 w-4" />
               <span data-testid="text-modal-location">{event.location}</span>
             </div>
-          </div>
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-4">

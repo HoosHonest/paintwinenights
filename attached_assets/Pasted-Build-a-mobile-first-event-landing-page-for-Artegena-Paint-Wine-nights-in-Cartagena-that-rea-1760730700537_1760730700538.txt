@@ -1,0 +1,154 @@
+Build a **mobile-first event landing page** for Artegena (Paint & Wine nights in Cartagena) that reads live event data from a **Google Sheet** (acting as a free CMS), so I can edit events without redeploying.
+
+## Tech + Project Setup
+- Use **Vite + React + Tailwind CSS** (or Next.js if you prefer—either is fine).
+- Create clean components: `Navbar`, `Hero`, `Reviews`, `EventCarousel`, `EventCard`, `ReserveModal`, `FAQ`, `Footer`.
+- Host static assets under `/public/images`.
+- Add a tiny util: `fetchEventsFromSheet.ts` or `.js`.
+- **Do NOT** cache event requests; always fetch fresh on page load.
+
+## Google Sheets CMS (live data)
+- I will manage events in a single Google Sheet with columns (header row EXACTLY):
+  `id, status, title, dateISO, durationMins, location, priceUSD, capacity, spotsLeft, images, rating, reviewsCount, whatsapp`
+- Example row:
+  `evt_01, live, "Paint & Wine – Luna Rosa", 2025-10-20T19:00:00-05:00, 120, "Getsemaní, Cartagena", 25, 16, 9, "/images/luna1.jpg|/images/luna2.jpg|/images/luna3.jpg", 4.9, 128, 573001234567`
+- I will **Publish to the web** (File → Publish to the web) and you should **read it as CSV** via:
+  `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`
+- Put `SHEET_ID` and `GID` in an `.env` (Replit Secrets). Create a small util that fetches CSV → parses to JSON. Prefer a lightweight parser (custom split) or tiny lib (Papa Parse) that handles commas in quotes.
+- **Only render rows where `status` === "live"** and `spotsLeft` > 0 (if 0, show SOLD OUT state).
+
+## Stripe-ready (MVP stub)
+- The “Reserve Now” button opens a **ReserveModal** with fields:
+  - Name (required)
+  - Email (required; basic pattern validation)
+  - WhatsApp/Phone (optional)
+  - Guests (1–6; default 1; cannot exceed `spotsLeft`)
+- On submit, call `handleCheckout(event)` which **currently**:
+  1) Builds a payload `{ eventId, guests, email, name }`
+  2) Shows a toast “Payment coming soon (Stripe/Wompi)”
+  3) (Leave a clearly labeled TODO for later Stripe Checkout integration that will redirect to a stripe session URL)
+- Add a **WhatsApp quick link** on each card:
+  `https://wa.me/<whatsapp>?text=Hi! I'm interested in "<title>" on <formatted date>.`
+- Include trust text below button: “Free cancellation up to 24h • Secure checkout”.
+
+## (Optional but helpful) Automation note for me
+- In comments, explain how I can connect **Stripe → Zapier/Make → Google Sheets** to decrement `spotsLeft` automatically:
+  - Trigger: `checkout.session.completed`
+  - Action: Find the row by `id` and update `spotsLeft = spotsLeft - qty`
+  - This keeps the UI in sync since we fetch fresh CSV each page load.
+
+## UI / UX Requirements
+- **Hero section (top)** with headline:
+  **“Choose from Top Galleries in the heart of Getsemaní”**
+  - Subtext: 1–2 lines on trust & fun (tourist-friendly).
+  - Primary CTA: “Browse Events” (smooth scroll to carousel)
+  - Secondary CTA: “Message us on WhatsApp” → `https://wa.me/573001234567` (placeholder)
+  - Background: soft gradient or subtle image overlay (high contrast, AA compliant).
+- **Three review cards** immediately below hero (stars ★★★★★, short snippet, name + country flag/emoji).
+- **Event Carousel (“horizontal carnival”)**
+  - A horizontally scrollable, **snap-x** carousel of `EventCard`s with **touch swipe** on mobile and arrow buttons on desktop.
+  - Use CSS: `overflow-x-auto`, `scroll-snap-type: x mandatory`, `scroll-smooth`, and add left/right controls that call `scrollBy`.
+  - Add small progress dots or a thin progress bar for orientation.
+- **EventCard**
+  - **Swipeable image gallery** (per card). Implement a tiny slider (Embla recommended) or custom touch handlers.
+  - Show title, formatted date/time, location, duration (“2h”), price (`$25 USD`), spots left, rating (★ 4.9), and reviewsCount (“128 reviews”).
+  - “Reserve Now” opens the modal; disable button and show **SOLD OUT** badge when `spotsLeft <= 0`.
+  - Show **“Only X left!”** when `spotsLeft <= 3`.
+- **FAQ** (4–6 items): What’s included? Language? Where is it? What to bring? Cancellation? Directions?
+- **Footer**: mini nav (Events, About, Contact), social icons, WhatsApp link, and a small “Last updated: <dynamic timestamp from fetch>”.
+
+## Accessibility & Quality
+- Semantic HTML (`<main>`, `<section>`, `<nav>`), alt text for images, visible focus states.
+- Keyboard-operable carousel controls.
+- Color contrast meets **WCAG AA**.
+- Lighthouse goal ≥ 90 across PWA/Perf/Accessibility/SEO (basic SEO meta + OpenGraph).
+- Add `<script type="application/ld+json">` with **schema.org/Event** for each visible event (if quick), or at least an `ItemList`.
+
+## Tailwind Style
+- Clean, airy layout; rounded-xl cards; soft shadow; generous padding.
+- Neutral background; accent color for CTAs.
+- Mobile-first: single-column stack; carousel remains horizontal on all breakpoints; on desktop, hero/reviews wide but events still horizontal scroller.
+
+## Files & Structure (suggested)
+- `/src/components/Navbar.tsx`
+- `/src/components/Hero.tsx`
+- `/src/components/Reviews.tsx`
+- `/src/components/EventCarousel.tsx`
+- `/src/components/EventCard.tsx`
+- `/src/components/ReserveModal.tsx`
+- `/src/components/FAQ.tsx`
+- `/src/components/Footer.tsx`
+- `/src/utils/fetchEventsFromSheet.ts`
+- `/src/types.ts` (Event type)
+- `/public/images/*` (a few placeholders)
+- `.env` keys: `VITE_SHEET_ID`, `VITE_SHEET_GID`
+
+## Implementation Details
+
+### 1) Types
+Create a type:
+```ts
+export type EventItem = {
+  id: string;
+  status: "live" | "draft" | "archived";
+  title: string;
+  dateISO: string;           // ISO string
+  durationMins: number;
+  location: string;
+  priceUSD: number;
+  capacity: number;
+  spotsLeft: number;
+  images: string[];          // from "images" split by "|"
+  rating: number;
+  reviewsCount: number;
+  whatsapp?: string;
+};
+2) Fetch from Google Sheets (CSV → JSON)
+Use VITE_SHEET_ID and VITE_SHEET_GID.
+
+Build CSV URL:
+https://docs.google.com/spreadsheets/d/${import.meta.env.VITE_SHEET_ID}/gviz/tq?tqx=out:csv&gid=${import.meta.env.VITE_SHEET_GID}
+
+Fetch on page load; parse CSV; coerce types (numbers, arrays); filter status === "live".
+
+Expose a lastUpdated value using new Date().toLocaleString() on fetch completion and show it in the footer.
+
+3) Reserve Modal Validation
+HTML5 validation for email; guests dropdown (1–6) limited by spotsLeft.
+
+On submit: show a toast “Payment coming soon” and log the payload to console.
+
+Add clear // TODO: Integrate Stripe Checkout (redirect to session.url) in handleCheckout.
+
+4) Carousel & Image Slider
+Carousel: overflow-x-auto, snap-x snap-mandatory, card snap-center, arrow buttons scrollBy({ left: width, behavior: 'smooth' }).
+
+Card slider: lightweight (Embla) or custom—support swipe gestures on mobile.
+
+5) Formatting
+Utility formatPriceUSD(25) → "$25"; formatDate(dateISO) → "Fri, Oct 17 • 7:00 PM".
+
+When spotsLeft <= 3, show subtle warning chip.
+
+6) WhatsApp Link Helper
+makeWhatsAppLink(e): string → https://wa.me/${e.whatsapp || '573001234567'}?text=Hi! I'm interested in "${e.title}" on ${formatDate(e.dateISO)}.
+
+Add an icon button on each card: “Chat on WhatsApp”.
+
+7) Comments for Automation (Stripe → Zapier/Make → Sheets)
+In // README or code comment, document:
+
+Pass eventId and qty as metadata to Stripe Checkout when integrating.
+
+Use Zapier trigger “Stripe: Checkout Session Completed” → Google Sheets: Find row by id → Update spotsLeft = spotsLeft - qty.
+
+Our UI will reflect it automatically on next page load because we fetch the CSV fresh.
+
+Deliverables
+Running dev server with hero, reviews, horizontal event carousel, swipeable images, reserve modal.
+
+Live fetch from Google Sheets CSV using .env sheet IDs.
+
+Clear TODO markers for payment integration & webhook automation notes.
+
+Simple README: how to set env, how to publish the Sheet, how to run (npm i && npm run dev).
